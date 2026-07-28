@@ -54,3 +54,27 @@ starting:
 		}
 	}
 }
+
+func TestPass1_Origin(t *testing.T) {
+	input := `_textShadow = $9f00
+#origin = _textShadow
+.org origin
+`
+	zlexer := NewLexer(input, "", "")
+	mockEncoding := EncodingTable{}
+	p := NewParser(zlexer, mockEncoding)
+	lines := p.Parse()
+
+	err := p.Pass1(lines)
+	if err != nil {
+		t.Fatalf("expected no Pass1 error, got %v", err)
+	}
+
+	if val, ok := p.SymbolTable["origin"]; !ok || val != 0x9F00 {
+		t.Errorf("expected 'origin' in SymbolTable to be $9F00, got %v (ok: %t)", val, ok)
+	}
+
+	if p.PC != 0x9F00 {
+		t.Errorf("expected parser PC to be $9F00, got $%04X", p.PC)
+	}
+}

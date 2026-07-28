@@ -300,15 +300,18 @@ func (p *Parser) evalValue(s string) (int, error) {
 // and drops any `=`. Unrecognized directives produce an error.
 func (p *Parser) applyDirective(line Line) error {
 	switch strings.ToLower(line.Directive) {
-	case "org":
+	case "org", "origin":
 		if len(line.Operands) == 0 {
-			return fmt.Errorf(".org requires a value")
+			return fmt.Errorf(".org or .origin requires a value")
 		}
 		v, err := p.evalValue(line.Operands[0].Value)
 		if err != nil {
 			return err
 		}
 		p.PC = v
+		if strings.ToLower(line.Directive) == "origin" {
+			p.SymbolTable["origin"] = v
+		}
 	case "db":
 		for _, op := range line.Operands {
 			v, err := p.evalValue(op.Value)
